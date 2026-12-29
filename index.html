@@ -75,7 +75,7 @@ main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 <p class="note bar" id="msg" role="status">Sample picture. Open your own to replace it.</p>
 <div class="row bar">
 <button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button><button id="fit">Fit</button>
-<button id="codes" aria-pressed="false">Codes</button><button id="mir" aria-pressed="false">Mirror</button><button id="undo" disabled>Undo</button>
+<button id="codes" aria-pressed="false">Codes</button><button id="mir" aria-pressed="false">Mirror</button><button id="undo" disabled>Undo</button><select id="bgc" aria-label="Background behind the beads" style="flex:1;min-width:150px"><option value="auto">Background: auto</option><option value="white">Background: white</option><option value="grey">Background: grey</option><option value="dark">Background: dark</option><option value="blue">Background: blue</option><option value="grid">Background: transparent grid</option></select>
 </div>
 <div class="row bar"><button id="bp" aria-label="Previous board">‹</button><select id="board" aria-label="Board shown" style="flex:1"></select><button id="bn" aria-label="Next board">›</button></div>
 <div class="row bar shift" id="sh" role="group" aria-label="Shift the design on the boards"><span>Shift</span><button data-d="-1,0" aria-label="Shift left one column">←</button><button data-d="1,0" aria-label="Shift right one column">→</button><button data-d="0,-1" aria-label="Shift up one row">↑</button><button data-d="0,1" aria-label="Shift down one row">↓</button><button id="mid">Centre</button></div>
@@ -193,7 +193,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const isSp=(id,c,n)=>id==='mard'?!/^[A-HM]\d/.test(c):id==='custom'?false:/transp|transl|^clear|glow|glit|pearl|neon|fluor|metal|^gold$|^silver$|^bronze$/i.test(n);
 const parse=(id,t)=>t.split('\n').map(l=>{const p=l.split('|');const c=rgb(p[2]);return{c:p[0],n:p[1],h:p[2],l:lab(...c),lum:c[0]*.3+c[1]*.59+c[2]*.11,sp:isSp(id,p[0],p[1])}});
 const FRESH={look:'full',pal:'orig',max:0,size:0,tw:0,bg:false,bgi:false,keep:[],dx:0,dy:0,swap:{},edits:{}};
-let S={...structuredClone(FRESH),off:{},bs:29,sp:false,codes:false,mir:false,wid:0,lossy:false,red:'bal',mode:'art',brand:'mard',only:{},match:'tone',frozen:false,preset:'people',con:30,shp:35,dit:'off',na:2,nd:2,view:'bead',crop:null,ops:[],custom:'01|White|#f4f4f0\n02|Black|#222222\n03|Red|#d2202f\n04|Yellow|#f7d117\n05|Blue|#1f4fa8\n06|Green|#2f9e44\n07|Brown|#6b3f23\n08|Pink|#f49ac1',src:null};
+let S={...structuredClone(FRESH),off:{},bs:29,sp:false,codes:false,mir:false,wid:0,lossy:false,red:'bal',mode:'art',brand:'mard',board:'auto',only:{},match:'tone',frozen:false,preset:'people',con:30,shp:35,dit:'off',na:2,nd:2,view:'bead',crop:null,ops:[],custom:'01|White|#f4f4f0\n02|Black|#222222\n03|Red|#d2202f\n04|Yellow|#f7d117\n05|Blue|#1f4fa8\n06|Green|#2f9e44\n07|Brown|#6b3f23\n08|Pink|#f49ac1',src:null};
 try{const o=JSON.parse(localStorage.getItem('beadmap1')||'{}');for(const k of['off','bs','sp','codes','mir','wid','custom','src'])if(o[k]!=null)S[k]=o[k];S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const PRE={people:{n:'People',con:30,shp:35,max:20,dit:'off',w:.6,skin:5},pets:{n:'Pets',con:55,shp:70,max:16,dit:'off',w:.5},scenery:{n:'Scenery',con:45,shp:40,max:20,dit:'light',w:.5},retro:{n:'Retro',con:60,shp:60,max:12,dit:'bay',w:.5}};
 if(!PRE[S.preset])S.preset='people';
@@ -344,7 +344,7 @@ const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;docu
 function paint(x,o){const{r,z,ox,oy,W,H,codes,dim,col}=o,i0=Math.max(0,Math.floor((R0-ox)/z)-1),j0=Math.max(0,Math.floor((R0-oy)/z)-1);
  x.textAlign='center';x.textBaseline='middle';
  for(let j=j0;j<r.h&&oy+j*z<H;j++)for(let i=i0;i<r.w&&ox+i*z<W;i++){const c=G.g[(r.y+j)*G.w+r.x+i],X=ox+i*z,Y=oy+j*z;
-  if(!c){if(z>=7){x.fillStyle=col.line;x.beginPath();x.arc(X+z/2,Y+z/2,z*.13,0,7);x.fill()}continue}
+  if(!c){if(col.chk){const k=Math.ceil(6/z);x.fillStyle=((r.x+i)/k|0)+((r.y+j)/k|0)&1?'#c4c4c4':'#ffffff';x.fillRect(X,Y,z+.3,z+.3)}else if(z>=7){x.fillStyle=col.line;x.beginPath();x.arc(X+z/2,Y+z/2,z*.13,0,7);x.fill()}continue}
   const p=G.by[c];x.globalAlpha=dim&&dim!==c?.16:1;x.fillStyle=p.h;
   if(z<7)x.fillRect(X,Y,z+.3,z+.3);
   else if(codes){x.fillRect(X+.5,Y+.5,z-1,z-1);const t=c.replace(/^80-/,'');const f=Math.min(z*.46,z*1.6/t.length);if(f>=5.5){x.fillStyle=p.lum>135?'#000':'#fff';x.font=`700 ${f}px Arial,sans-serif`;x.fillText(t,X+z/2,Y+z/2+.5)}}
@@ -357,7 +357,9 @@ function paint(x,o){const{r,z,ox,oy,W,H,codes,dim,col}=o,i0=Math.max(0,Math.floo
  for(let i=0;i<r.w;i++){const X=ox+i*z+z/2;if(lb(i)&&X>R0&&X<W)x.fillText(i+1,X,R0/2)}
  for(let j=0;j<r.h;j++){const Y=oy+j*z+z/2;if(lb(j)&&Y>R0&&Y<H)x.fillText(j+1,R0/2-1,Y)}
  x.fillStyle=col.card;x.fillRect(0,0,R0-2,R0-2)}
-let col;const cols=()=>col={line:css('--line'),peg:css('--peg'),hot:css('--hot'),soft:css('--soft'),card:css('--card'),ink:css('--ink')};
+/* what lies behind the beads on screen; auto stays clear of black and white in both themes */
+const BOARD={light:['#e6e1ee','#cbc0da','#5c4a78'],night:['#6a5e86','#8b7dab','#d9cdf0'],white:['#ffffff','#d3ccde','#5c4a78'],grey:['#9b99a3','#bdbbc4','#33303c'],dark:['#1a0e2f','#5a4580','#c9b9e4'],blue:['#9fd3ee','#74b3d3','#1f4b63'],grid:['#e6e6e6','#cccccc','#55505f']};
+let col;const cols=()=>{const t=document.documentElement.dataset.theme,night=t?t==='dark':matchMedia('(prefers-color-scheme:dark)').matches,[peg,line,soft]=BOARD[S.board==='auto'||!BOARD[S.board]?(night?'night':'light'):S.board];col={peg,line,soft,chk:S.board==='grid',hot:css('--hot'),card:css('--card'),ink:css('--ink')};box.style.background=peg;$('bgc').value=BOARD[S.board]?S.board:'auto'};
 let org=[0,0];
 function draw(){if(!G)return;const W=box.clientWidth,H=box.clientHeight,dp=Math.min(3,devicePixelRatio||1);if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);cv.style.width=W+'px';cv.style.height=H+'px'}
  const x=cv.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);const tw=reg.w*Z,th=reg.h*Z;
@@ -415,6 +417,7 @@ box.addEventListener('touchstart',e=>{pn=e.touches.length===2?{d:td(e.touches),z
 box.addEventListener('touchmove',e=>{if(!pn||e.touches.length!==2)return;e.preventDefault();const b=box.getBoundingClientRect(),t=e.touches;zoom(pn.z*td(t)/pn.d,(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top)},{passive:false});
 box.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const b=box.getBoundingClientRect();zoom(Z*Math.exp(-e.deltaY/200),e.clientX-b.left,e.clientY-b.top)},{passive:false});
 $('zi').onclick=()=>zoom(Z*1.35);$('zo').onclick=()=>zoom(Z/1.35);$('fit').onclick=fit;
+$('bgc').onchange=e=>{S.board=e.target.value;cols();draw();keep()};
 $('codes').onclick=()=>{S.codes=!S.codes;ui();if(S.codes&&Z<20)zoom(24);else draw();keep()};
 $('mir').onclick=()=>{S.mir=!S.mir;pick=null;run()};
 $('board').onchange=()=>{reg=region();pick=null;ui();fit()};
