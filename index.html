@@ -93,6 +93,7 @@ main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .f input[type=checkbox]{width:26px;height:26px;margin:9px 0;justify-self:end;accent-color:var(--hot)}
 .sl{display:flex;justify-content:space-between;margin-top:14px}.stp{display:grid;grid-template-columns:1fr 84px 1fr;gap:8px;margin:6px 0}.stp button{font-size:22px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.stp input{text-align:center;padding:8px 4px;appearance:textfield;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button{display:none}
 body.photo .art,body:not(.photo) .ph{display:none!important}
+body.look .fl,body.look .kp,body.look #lock,body:not(.pick) .pk{display:none!important}#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#quick button{padding:6px 11px;min-height:40px;font-size:15px}
 summary{font-weight:700;min-height:44px;padding-top:11px;cursor:pointer}#adj{margin-top:6px}
 #list li{display:flex;align-items:center;gap:6px;border-top:1.5px solid var(--line)}#list .kp{width:auto;flex:none;border:1.5px solid var(--line);border-radius:12px;padding:7px 12px;font-size:15px}
 #frz{display:block;width:100%;text-align:left;margin-bottom:16px;padding:11px 16px}#frz small{display:block;font-weight:500;font-size:14px;margin-top:2px}[data-lk][inert]{opacity:.45}
@@ -108,14 +109,18 @@ summary{font-weight:700;min-height:44px;padding-top:11px;cursor:pointer}#adj{mar
 <details id="adj"><summary>Adjust</summary>
 <label for="con" class="sl"><span>Contrast, 0 to 100</span></label><div class="stp"><button data-for="con" data-s="-5" aria-label="Contrast: less">−</button><input type="number" id="con" min="0" max="100" inputmode="numeric" aria-label="Contrast"><button data-for="con" data-s="5" aria-label="Contrast: more">+</button></div>
 <label for="shp" class="sl"><span>Sharpening, 0 to 100</span></label><div class="stp"><button data-for="shp" data-s="-5" aria-label="Sharpening: less">−</button><input type="number" id="shp" min="0" max="100" inputmode="numeric" aria-label="Sharpening"><button data-for="shp" data-s="5" aria-label="Sharpening: more">+</button></div>
-<div class="f"><label for="dit">Dithering</label><select id="dit"><option value="off">Off</option><option value="light">Light</option><option value="fs">Floyd–Steinberg</option><option value="atk">Atkinson</option><option value="bay">Bayer (retro)</option></select></div>
+<div class="f" id="ditr"><label for="dit">Dithering</label><select id="dit"><option value="off">Off</option><option value="light">Light</option><option value="fs">Floyd–Steinberg</option><option value="atk">Atkinson</option><option value="bay">Bayer (retro)</option></select></div>
 </details>
 <div class="row bar"><button id="reb">Change crop or boards</button></div></div>
 <div class="card" data-lk><h2>Colours</h2>
 <div class="f"><label for="pal">Use</label><select id="pal"></select>
 <label for="mine" id="minel">Colours I own</label><button id="mine"></button></div>
-<div class="f art"><label for="red">Reduce by</label><select id="red"><option value="bal">Balanced</option><option value="cur">Most-used colours</option></select></div>
-<label for="max" class="sl"><span>Colours used</span><b id="maxv"></b></label><div class="stp"><button data-for="max" data-s="-1" aria-label="Colours used: less">−</button><input type="number" id="max" min="2" inputmode="numeric" aria-label="Colours used"><button data-for="max" data-s="1" aria-label="Colours used: more">+</button></div>
+<div class="f"><label for="look">Look</label><select id="look"><option value="full">Full colour</option><option value="mac">Early Mac, 2 tones</option><option value="grey">4 greys</option><option value="green">Handheld green</option><option value="pick">Only colours I pick</option></select>
+<label for="picks" class="pk">Picked colours</label><button id="picks" class="pk"></button>
+<label for="match" class="pk">Match by</label><select id="match" class="pk"><option value="tone">Brightness</option><option value="close">Closest colour</option></select></div>
+<div id="chips" class="pk" aria-hidden="true"></div>
+<div class="f art fl"><label for="red">Reduce by</label><select id="red"><option value="bal">Balanced</option><option value="cur">Most-used colours</option></select></div>
+<label for="max" class="sl fl"><span>Colours used</span><b id="maxv"></b></label><div class="stp fl"><button data-for="max" data-s="-1" aria-label="Colours used: less">−</button><input type="number" id="max" min="2" inputmode="numeric" aria-label="Colours used"><button data-for="max" data-s="1" aria-label="Colours used: more">+</button></div>
 <p class="note" id="cn"></p></div>
 <div class="card" data-lk><h2>Size</h2><p class="note art" id="szn" style="margin-top:4px"></p>
 <div class="row bar art" id="sz"><button data-s="0">Original</button><button data-s="1">Fit 1 board</button><button data-s="2">Fit 2 × 2</button><button data-s="3">Fit 3 × 3</button></div>
@@ -146,7 +151,7 @@ dialog::backdrop{background:#1a0e2fb3}
 #grid .off{opacity:.35;border-style:dashed}
 textarea{width:100%;height:210px;margin-top:10px;font-weight:500}
 </style>
-<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dc">Done</button></div><p class="note" id="dn" style="margin-top:6px"></p><div class="row bar" id="do"><button id="on">All</button><button id="none">None</button></div><div id="grid"></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button id="dc">Done</button></div><p class="note" id="dn" style="margin-top:6px"></p><div class="row bar" id="do"><button id="on">All</button><button id="none">None</button></div><div id="quick" class="row bar" hidden></div><div id="grid"></div></dialog>
 <style>#kd .btnx{display:block;width:100%;text-align:left;margin-top:10px;padding:14px}#kd small{display:block;font-weight:500;font-size:15px;margin-top:3px}</style>
 <dialog id="kd" aria-labelledby="kt"><div class="dh"><h2 id="kt">What is this picture?</h2><button id="kx">Cancel</button></div>
 <button class="btnx" data-k="art">Pixel art<small>Keeps the original pixels and colours. You reduce them if you want.</small></button>
@@ -187,8 +192,8 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const isSp=(id,c,n)=>id==='mard'?!/^[A-HM]\d/.test(c):id==='custom'?false:/transp|transl|^clear|glow|glit|pearl|neon|fluor|metal|^gold$|^silver$|^bronze$/i.test(n);
 const parse=(id,t)=>t.split('\n').map(l=>{const p=l.split('|');const c=rgb(p[2]);return{c:p[0],n:p[1],h:p[2],l:lab(...c),lum:c[0]*.3+c[1]*.59+c[2]*.11,sp:isSp(id,p[0],p[1])}});
-const FRESH={pal:'orig',max:0,size:0,tw:0,bg:false,bgi:false,keep:[],dx:0,dy:0,swap:{},edits:{}};
-let S={...structuredClone(FRESH),off:{},bs:29,sp:false,codes:false,mir:false,wid:0,lossy:false,red:'bal',mode:'art',brand:'mard',frozen:false,preset:'people',con:30,shp:35,dit:'off',na:2,nd:2,view:'bead',crop:null,ops:[],custom:'01|White|#f4f4f0\n02|Black|#222222\n03|Red|#d2202f\n04|Yellow|#f7d117\n05|Blue|#1f4fa8\n06|Green|#2f9e44\n07|Brown|#6b3f23\n08|Pink|#f49ac1',src:null};
+const FRESH={look:'full',pal:'orig',max:0,size:0,tw:0,bg:false,bgi:false,keep:[],dx:0,dy:0,swap:{},edits:{}};
+let S={...structuredClone(FRESH),off:{},bs:29,sp:false,codes:false,mir:false,wid:0,lossy:false,red:'bal',mode:'art',brand:'mard',only:{},match:'tone',frozen:false,preset:'people',con:30,shp:35,dit:'off',na:2,nd:2,view:'bead',crop:null,ops:[],custom:'01|White|#f4f4f0\n02|Black|#222222\n03|Red|#d2202f\n04|Yellow|#f7d117\n05|Blue|#1f4fa8\n06|Green|#2f9e44\n07|Brown|#6b3f23\n08|Pink|#f49ac1',src:null};
 try{const o=JSON.parse(localStorage.getItem('beadmap1')||'{}');for(const k of['off','bs','sp','codes','mir','wid','custom','src'])if(o[k]!=null)S[k]=o[k];S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const PRE={people:{n:'People',con:30,shp:35,max:20,dit:'off',w:.6,skin:5},pets:{n:'Pets',con:55,shp:70,max:16,dit:'off',w:.5},scenery:{n:'Scenery',con:45,shp:40,max:20,dit:'light',w:.5},retro:{n:'Retro',con:60,shp:60,max:12,dit:'bay',w:.5}};
 if(!PRE[S.preset])S.preset='people';
@@ -256,6 +261,7 @@ function convert(){if(S.mode==='photo')return photoMap();const{n,m}=grid0,cells=
  const fw=b-a+1,fh=u-t+1,k=S.tw?Math.min(1,S.tw/fw):S.size?Math.min(1,S.size*S.bs/Math.max(fw,fh)):1,w=Math.max(1,Math.round(fw*k)),h=Math.max(1,Math.round(fh*k));
  if(photo){if(k<1)cs=shrink(cs,fw,fh,w,h);[PALS.orig,cs]=cluster(cs)}else{[PALS.orig,cs]=cluster(cs);if(k<1)cs=shrink(cs,fw,fh,w,h)}
  const P=PALS[S.pal],off=new Set(S.off[S.pal]||[]),use=P.filter(p=>!off.has(p.c)&&(S.sp||!p.sp)),by=Object.fromEntries(P.map(p=>[p.c,p]));
+ if(S.look!=='full'){const R=ramp(use);let o;if(!R.length)o=cs.map(()=>null);else if(S.look==='pick'&&S.match==='close'){const m=new Map();o=cs.map(q=>{if(!q)return null;if(!m.has(q))m.set(q,R.reduce((b,p)=>dist(q.l,p.l)<dist(q.l,b.l)?p:b).c);return m.get(q)})}else o=toneArt(cs,w,h,R);return finish(o,w,h,by,use,R.length,fw,fh)}
  const near=(l,L)=>{let b=null,bd=9;for(const p of L){const e=dist(l,p.l);if(e<bd){bd=e;b=p}}return[b,bd]};
  const cache=new Map();let out=S.pal==='orig'?cs.map(o=>o&&o.c):cs.map(o=>{if(!o||!use.length)return null;if(!cache.has(o))cache.set(o,near(o.l,use)[0].c);return cache.get(o)});
  const cnt={};out.forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));let ks=Object.keys(cnt);const to={},k0=ks.length,lk=locked(),held=new Set(ks.filter(k=>lk.has(k)));
@@ -269,6 +275,33 @@ function finish(out,w,h,by,use,k0,fw,fh){
  const g=[],id=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+(S.mir?w-1-x:x);g.push(out[p]);id.push(p)}
  const L=place(g,id,w,h);
  const count={};g.forEach(c=>c&&(count[c]=(count[c]||0)+1));G={...L,pw:w,ph:h,by,count,use,k0,fw,fh}}
+
+/* ---- retro looks: a few beads used as brightness steps ---- */
+const LOOKS={mac:{aim:[[0,0,0],[1,0,0]]},grey:{aim:[[0,0,0],[.4,0,0],[.77,0,0],[1,0,0]]},green:{aim:[[.32,-.08,.06],[.52,-.14,.1],[.72,-.16,.18],[.9,-.12,.22]]}};
+/* the beads of the current look, darkest first */
+function ramp(use){if(S.look==='pick'){const o=new Set(S.only[S.pal]||[]);return PALS[S.pal].filter(p=>o.has(p.c)).sort((a,b)=>a.l[0]-b.l[0])}
+ const left=use.slice(),k=S.look==='green'?1:3;return LOOKS[S.look].aim.map(t=>{let b=-1,d=1e9;left.forEach((p,i)=>{const e=1.6*(p.l[0]-t[0])**2+k*((p.l[1]-t[1])**2+(p.l[2]-t[2])**2)/4;if(e<d){d=e;b=i}});return b<0?null:left.splice(b,1)[0]}).filter(Boolean).sort((a,b)=>a.l[0]-b.l[0])}
+/* pixel art: every colour gets one fixed tone; colours that touch are pushed apart so shapes stay readable */
+function toneArt(cs,w,h,R){const n=new Map();cs.forEach(o=>o&&n.set(o,(n.get(o)||0)+1));const U=[...n.keys()],K=U.length,ix=new Map(U.map((o,i)=>[o,i])),A=U.map(()=>new Map()),lv=R.length;if(!K)return cs.map(()=>null);
+ const add=(a,b)=>{if(!a||!b||a===b)return;const i=ix.get(a),j=ix.get(b);A[i].set(j,(A[i].get(j)||0)+1);A[j].set(i,(A[j].get(i)||0)+1)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=cs[y*w+x];if(x<w-1)add(o,cs[y*w+x+1]);if(y<h-1)add(o,cs[y*w+x+w])}
+ const Ls=U.map(o=>o.l[0]),lo=Math.min(...Ls),hi=Math.max(...Ls),T=Ls.map(v=>hi-lo<.02?.5:(v-lo)/(hi-lo)),q=T.map(t=>Math.round(t*(lv-1)));
+ if(lv>1)for(let k=0,mv=true;k<12&&mv;k++){mv=false;for(let i=0;i<K;i++){let b=q[i],be=1e9;for(let v=0;v<lv;v++){let e=3*Math.sqrt(n.get(U[i]))*(v/(lv-1)-T[i])**2;for(const[j,c]of A[i])if(q[j]===v){const a=U[i].l,z=U[j].l;e+=2*Math.sqrt(c)*Math.hypot(a[0]-z[0],.75*(a[1]-z[1]),.75*(a[2]-z[2]))}if(e<be-1e-9){be=e;b=v}}if(b!==q[i]){q[i]=b;mv=true}}}
+ return cs.map(o=>o&&R[q[ix.get(o)]].c)}
+/* photos: even out the light, sharpen, then dither between neighbouring tones */
+function tonePhoto({W,H,a,ok},R){const N=W*H,lv=R.length,c=S.con/100,Y=new Float64Array(N);for(let p=0;p<N;p++)if(ok[p])Y[p]=toS(.2126*a[p*3]+.7152*a[p*3+1]+.0722*a[p*3+2]);
+ const s=Math.max(3,Math.min(W,H)/8),mu=blur(Y,ok,W,H,s),sd=blur(Y.map((v,p)=>(v-mu[p])**2),ok,W,H,s),k=.3+.6*c;let T=Y.map((v,p)=>(1-k)*v+k*(.5+.55*(mu[p]-.5)+.2*(v-mu[p])/(Math.sqrt(sd[p])+.05)));
+ const st=[...T].filter((_,p)=>ok[p]).sort((x,y)=>x-y),lo=st[Math.floor(st.length*.02)]||0,hi=Math.max(lo+.05,st[Math.floor(st.length*.98)]||1);T=T.map(v=>Math.min(1,Math.max(0,(v-lo)/(hi-lo))));const B=blur(T,ok,W,H,1);T=T.map((v,p)=>Math.min(1,Math.max(0,v+1.25*S.shp/100*(v-B[p]))));
+ const o=new Array(N).fill(-1),d=S.look==='mac'?'atk':S.look==='pick'?S.dit:'bay';
+ if(lv<2)return o.map((_,p)=>ok[p]&&lv?R[0].c:null);
+ if(d==='atk'||d==='fs'){const K=d==='atk'?[[1,0,.125],[2,0,.125],[-1,1,.125],[0,1,.125],[1,1,.125],[0,2,.125]]:[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],b=T.map(v=>.92*v+.04);
+  for(let y=0;y<H;y++){const dir=y%2?-1:1;for(let i=0;i<W;i++){const x=dir>0?i:W-1-i,p=y*W+x;if(!ok[p])continue;const q=Math.max(0,Math.min(lv-1,Math.round(b[p]*(lv-1)))),e=b[p]-q/(lv-1);o[p]=q;for(const[dx,dy,w]of K){const X=x+dx*dir,Q=y+dy;if(X>=0&&X<W&&Q<H&&ok[Q*W+X])b[Q*W+X]+=e*w}}}}
+ else{/* where the tones divide follows the picture's own light and dark areas */
+  const v=[...T].filter((_,p)=>ok[p]).sort((x,y)=>x-y);let C=Array.from({length:lv},(_,i)=>v[Math.floor((v.length-1)*(i+.5)/lv)]);for(let t=0;t<25;t++){const m=C.map(()=>[0,0]);for(const x of v){let b=0;for(let i=1;i<lv;i++)if(Math.abs(x-C[i])<Math.abs(x-C[b]))b=i;m[b][0]+=x;m[b][1]++}C=m.map(([t,n],i)=>n?t/n:C[i])}
+  C=C.map((x,i)=>.65*x+.35*i/(lv-1)).sort((x,y)=>x-y);const at=x=>{if(x<=C[0])return 0;for(let i=1;i<lv;i++)if(x<C[i])return i-1+(x-C[i-1])/Math.max(1e-6,C[i]-C[i-1]);return lv-1},M=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],amt=d==='off'?0:.6;
+  for(let p=0;p<N;p++)if(ok[p])o[p]=Math.max(0,Math.min(lv-1,Math.floor(at(T[p])+.5+((M[(p/W|0)%4*4+p%W%4]+.5)/16-.5)*amt)));
+  if(!amt)for(let p=0;p<N;p++){if(o[p]<0)continue;const x=p%W,y=p/W|0,n=new Map();for(let j=Math.max(0,y-1);j<=Math.min(H-1,y+1);j++)for(let i=Math.max(0,x-1);i<=Math.min(W-1,x+1);i++){const z=o[j*W+i];if(z>=0&&(i!==x||j!==y))n.set(z,(n.get(z)||0)+1)}if(n.size&&!n.has(o[p]))o[p]=[...n].sort((a,b)=>b[1]-a[1])[0][0]}}
+ return o.map(q=>q<0?null:R[q].c)}
 
 /* ---- photos: average onto the pegs in linear light, set tone, choose beads, then dither or tidy ---- */
 const LIN=Float64Array.from({length:256},(_,v)=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4),toLin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,toS=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
@@ -284,14 +317,15 @@ function tone({W,H,a,ok}){const N=W*H,Y=new Float64Array(N),c=S.con/100,o=new Fl
  for(let p=0;p<N;p++){if(!ok[p])continue;const v=Math.min(1,Math.max(.01,T[p]+S.shp/100*(T[p]-B[p]))),k=toLin(v)/Math.max(1e-4,toLin(Y[p])),r=Math.min(1,a[p*3]*k),g=Math.min(1,a[p*3+1]*k),b=Math.min(1,a[p*3+2]*k),m=(r+g+b)/3,st=1+.22*c;o[p*3]=Math.min(1,Math.max(0,m+(r-m)*st));o[p*3+1]=Math.min(1,Math.max(0,m+(g-m)*st));o[p*3+2]=Math.min(1,Math.max(0,m+(b-m)*st))}
  return o}
 const D2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
-function photoMap(){const B=photoBase(),{W,H,ok}=B,N=W*H,a=tone(B),P=PALS[S.pal],off=new Set(S.off[S.pal]||[]),use=P.filter(p=>!off.has(p.c)&&(S.sp||!p.sp)),by=Object.fromEntries(P.map(p=>[p.c,p]));
- const L=new Array(N),bins=new Map();for(let p=0;p<N;p++)if(ok[p]){const l=L[p]=labL(a[p*3],a[p*3+1],a[p*3+2]),k=l.map(v=>Math.round(v/.035)).join();const q=bins.get(k);if(q)q.n++;else bins.set(k,{n:1,l:l.map(v=>Math.round(v/.035)*.035)})}
+function photoMap(){const B=photoBase(),{W,H,ok}=B,N=W*H,P=PALS[S.pal],off=new Set(S.off[S.pal]||[]),use=P.filter(p=>!off.has(p.c)&&(S.sp||!p.sp)),by=Object.fromEntries(P.map(p=>[p.c,p]));
+ const R=S.look==='full'?null:ramp(use),close=S.look==='pick'&&S.match==='close';if(R&&(!close||!R.length)){finish(tonePhoto(B,R),W,H,by,use,R.length,W,H);return}
+ const a=tone(B),L=new Array(N),bins=new Map();for(let p=0;p<N;p++)if(ok[p]){const l=L[p]=labL(a[p*3],a[p*3+1],a[p*3+2]),k=l.map(v=>Math.round(v/.035)).join();const q=bins.get(k);if(q)q.n++;else bins.set(k,{n:1,l:l.map(v=>Math.round(v/.035)*.035)})}
  if(!use.length||!bins.size){finish(new Array(N).fill(null),W,H,by,use,0,W,H);return}
  /* choose the beads: start from every bead that is closest to something, drop the least useful one at a time */
  const lk=locked(),U=[...bins.values()],pw=PRE[S.preset].w,skin=PRE[S.preset].skin||1,wt=U.map(u=>{const x=u.l[1]/2,y=u.l[2]/2,c=Math.hypot(x,y),h=Math.atan2(y,x)*57.3;return u.n**pw*(c>.025&&c<.15&&h>15&&h<80?skin:1)}),near=(l,A)=>{let b=A[0],d=9;for(const p of A){const e=D2(l,p.l);if(e<d){d=e;b=p}}return b};
  let C=[...new Set([...U.map(u=>near(u.l,use)),...use.filter(p=>lk.has(p.c))])];const k0=C.length,D=U.map(u=>C.map(p=>D2(u.l,p.l))),on=new Set(C.keys());
  while(S.max&&on.size>S.max){const cost=new Float64Array(C.length);U.forEach((_,u)=>{let i1=-1,x=1e9,y=1e9;for(const i of on){const d=D[u][i];if(d<x){y=x;x=d;i1=i}else if(d<y)y=d}cost[i1]+=wt[u]*(y-x)});let b=-1;for(const i of on)if(!lk.has(C[i].c)&&(b<0||cost[i]<cost[b]))b=i;if(b<0)break;on.delete(b)}
- C=[...on].map(i=>C[i]);C.forEach(p=>{if(!p.li)p.li=rgb(p.h).map(v=>LIN[v])});
+ C=close?R:[...on].map(i=>C[i]);C.forEach(p=>{if(!p.li)p.li=rgb(p.h).map(v=>LIN[v])});
  let o=new Array(N).fill(null);const d=S.dit;
  if(d==='off')for(let p=0;p<N;p++){if(ok[p])o[p]=near(L[p],C)}
  else if(d==='bay'){const M=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];for(let p=0;p<N;p++)if(ok[p]){const t=((M[(p/W|0)%4*4+p%W%4]+.5)/16-.5)*.2,f=v=>toLin(Math.min(1,Math.max(0,toS(v)+t)));o[p]=near(labL(f(a[p*3]),f(a[p*3+1]),f(a[p*3+2])),C)}}
@@ -338,7 +372,8 @@ const MSG={native:'Showing the original picture, one bead per pixel.',found:'Sho
 let full=false;
 const PIN=['con','shp'];
 function lockUi(){const f=S.frozen;for(const e of document.querySelectorAll('[data-lk]'))e.inert=f;$('frz').setAttribute('aria-pressed',f);$('frz').firstChild.textContent=f?'Settings locked':'Lock settings';$('frz').lastChild.textContent=f?'Tap to unlock colours and size.':'Stops colours and size from being changed by accident. You can still swap and edit beads.'}
-function photoUi(){lockUi();const ph=S.mode==='photo';document.body.classList.toggle('photo',ph);$('kind').value=S.mode;$('pal').options[0].disabled=ph;for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.p===S.preset);for(const k of PIN)$(k).value=$(k).dataset.v=S[k];$('dit').value=S.dit;$('na').value=S.na;$('nd').value=S.nd}
+function lookUi(){const k=S.look,L=document.body.classList;L.toggle('look',k!=='full');L.toggle('pick',k==='pick');$('look').value=k;$('match').value=S.match;$('ditr').hidden=k!=='full'&&k!=='pick';if(k==='pick'){const R=ramp([]);$('picks').textContent=`${R.length} chosen`;$('chips').replaceChildren(...R.map(p=>{const s=document.createElement('span');s.className='sw';s.style.background=p.h;return s}))}}
+function photoUi(){lockUi();lookUi();const ph=S.mode==='photo';document.body.classList.toggle('photo',ph);$('kind').value=S.mode;$('pal').options[0].disabled=ph;for(const b of $('pre').children)b.setAttribute('aria-pressed',b.dataset.p===S.preset);for(const k of PIN)$(k).value=$(k).dataset.v=S[k];$('dit').value=S.dit;$('na').value=S.na;$('nd').value=S.nd}
 /* a swapped colour is kept through the colours it came from */
 const locked=()=>new Set([...S.keep,...Object.keys(S.swap)]);
 const src=c=>[c,...Object.keys(S.swap).filter(k=>S.swap[k]===c)];
@@ -350,12 +385,12 @@ function ui(){const T=Object.values(G.count).reduce((a,b)=>a+b,0),K=Object.entri
  const O=S.pal==='orig';$('mine').hidden=$('minel').hidden=O;$('sp').hidden=$('spl').hidden=O;
  $('pal').value=S.pal;if(grid0)$('wid').value=grid0.n;photoUi();$('bs').value=S.bs;$('bg').checked=S.bg;$('sp').checked=S.sp;
  if(S.mode==='photo')G.k0=Math.max(G.k0?2:0,Math.min(G.k0,60));$('max').max=Math.max(2,G.k0);$('max').value=$('max').dataset.v=S.max?Math.min(S.max,G.k0):G.k0;$('maxv').textContent=`${S.max&&S.max<G.k0?S.max:G.k0} of ${G.k0}`;$('red').value=S.red;$('bgi').checked=S.bgi;$('bgi').hidden=$('bgil').hidden=!S.bg;
- const kc=S.keep.filter(k=>G.by[k]).length;$('cn').textContent=(kc?`${kc} colour${kc>1?'s':''} kept however far you reduce. `:S.max?'':'To protect a detail, tap Keep beside its colour in the list below. ')+(O?'These are the picture’s own colours, numbered. Choose a bead brand to get real bead codes.':'Each colour is matched to the closest bead.');
+ const kc=S.keep.filter(k=>G.by[k]).length;const how2={mac:'Black and white, dithered like early Mac pictures.',grey:'Four greys.',green:'Four greens, like an old handheld console.',pick:S.match==='tone'?'Your colours are used from darkest to lightest, so shading is kept.':'Each part gets whichever of your colours is nearest.'}[S.look];$('cn').textContent=how2?how2:(kc?`${kc} colour${kc>1?'s':''} kept however far you reduce. `:S.max?'':'To protect a detail, tap Keep beside its colour in the list below. ')+(O?'These are the picture’s own colours, numbered. Choose a bead brand to get real bead codes.':'Each colour is matched to the closest bead.');
  const[l,rr,t,b]=G.mg;$('mg').textContent=`Empty pegs: ${l} left, ${rr} right, ${t} top, ${b} bottom.`;[l,rr,t,b].forEach((v,i)=>$('sh').querySelectorAll('[data-d]')[i].disabled=!v);$('mid').disabled=Math.abs(l-rr)<2&&Math.abs(t-b)<2;
  const same=G.pw===G.fw&&G.ph===G.fh;$('szn').textContent=same?`${G.pw} × ${G.ph}, ${S.crop?'the size of your cropped picture':how==='guess'?'the starting size for a big picture':'the original size'}.`:`${G.pw} × ${G.ph} beads, reduced from ${G.fw} × ${G.fh}.`;$('tw').value=G.pw;$('tw').max=G.fw;
  for(const b of $('sz').children){const v=+b.dataset.s;b.setAttribute('aria-pressed',!S.tw&&S.size===v);b.disabled=v>0&&Math.max(G.fw,G.fh)<=v*S.bs&&S.size!==v}}
-function run(o={}){if(o.grid&&S.mode!=='photo')analyse(o.pre);convert();if(pick&&pick.c&&!G.count[pick.c])pick=null;boards();const old=reg;reg=region();ui();if(o.fit||!old||old.w!==reg.w||old.h!==reg.h)fit();else{size();draw()}keep();if(o.grid&&!o.quiet)$('msg').textContent=S.mode==='photo'?`Photo on ${G.w} × ${G.h} pegs. Try the presets, then adjust.`:SRC&&!SRC.sample?MSG[how]:'Sample picture. Open your own to replace it.';if(!G.use.length)$('msg').textContent='No colours are switched on. Turn some on under Colours I own.'}
-const OPT=['pal','max','size','tw','bg','bgi','red','keep','preset','con','shp','dit','dx','dy','sp','bs','swap','edits','off'];
+function run(o={}){if(o.grid&&S.mode!=='photo')analyse(o.pre);convert();if(pick&&pick.c&&!G.count[pick.c])pick=null;boards();const old=reg;reg=region();ui();if(o.fit||!old||old.w!==reg.w||old.h!==reg.h)fit();else{size();draw()}keep();if(o.grid&&!o.quiet)$('msg').textContent=S.mode==='photo'?`Photo on ${G.w} × ${G.h} pegs. Try the presets, then adjust.`:SRC&&!SRC.sample?MSG[how]:'Sample picture. Open your own to replace it.';if(!G.use.length)$('msg').textContent='No colours are switched on. Turn some on under Colours I own.';else if(S.look==='pick'&&!ramp([]).length)$('msg').textContent='No colours picked yet. Tap Picked colours to choose some.'}
+const OPT=['look','only','match','pal','max','size','tw','bg','bgi','red','keep','preset','con','shp','dit','dx','dy','sp','bs','swap','edits','off'];
 const snap=()=>{$('msg').textContent='';undo.push(JSON.stringify(OPT.map(k=>S[k])));if(undo.length>60)undo.shift()};
 $('undo').onclick=()=>{const u=undo.pop();if(!u)return;$('msg').textContent='';JSON.parse(u).forEach((v,i)=>S[OPT[i]]=v);run()};
 
@@ -400,9 +435,22 @@ $('nohave').onclick=()=>{const k=pick.c;snap();S.keep=S.keep.filter(x=>x!==k);S.
 function own(){const P=PALS[S.pal].filter(p=>S.sp||!p.sp),off=new Set(S.off[S.pal]||[]);$('dt').textContent='Colours I own';$('dn').textContent='Tap a colour to switch it on or off. Faded ones are not used.';$('do').hidden=false;$('dc').textContent='Done';
  const set=()=>{S.off[S.pal]=[...off];run()};$('grid').replaceChildren(...P.map(p=>tile(p,b=>{const o=!off.has(p.c);o?off.add(p.c):off.delete(p.c);b.classList.toggle('off',o);b.setAttribute('aria-pressed',!o);set()},off.has(p.c))));
  $('on').onclick=()=>{P.forEach(p=>off.delete(p.c));set();own()};$('none').onclick=()=>{P.forEach(p=>off.add(p.c));set();own()};if(!$('dlg').open)$('dlg').showModal()}
+/* looks and picked colours */
+const NAMED={White:'#ffffff',Black:'#000000',Grey:'#8c8c8c',Red:'#d9182b',Orange:'#f47b20',Yellow:'#fbd51c',Green:'#1f9a43',Blue:'#1d4fc4',Purple:'#6b2fa0',Pink:'#f58cb4',Brown:'#6e4222',Skin:'#f0bf98'};
+const plainBeads=()=>PALS[S.pal].filter(p=>S.sp||!p.sp),named=k=>{const l=lab(...rgb(NAMED[k]));return plainBeads().reduce((b,p)=>dist(l,p.l)<dist(l,b.l)?p:b)};
+function needBrand(){if(S.pal==='orig'){S.pal=S.brand;S.keep=[];S.swap={};S.edits={}}}
+$('look').onchange=e=>{snap();S.look=e.target.value;if(S.look!=='full')needBrand();if(S.look==='pick'){S.match=S.mode==='photo'?'tone':'close';if(!(S.only[S.pal]||[]).length)S.only={...S.only,[S.pal]:['White','Yellow','Red','Blue'].map(k=>named(k).c)}}pick=null;run();if(S.look==='pick')picker()};
+$('match').onchange=e=>{snap();S.match=e.target.value;run()};
+function picker(){const P=plainBeads(),on=new Set(S.only[S.pal]||[]);$('dt').textContent='Pick your colours';$('dn').textContent='Only these beads will be used. Tap a name for its closest bead, or choose exact beads below.';$('do').hidden=false;$('on').hidden=true;$('quick').hidden=false;$('dc').textContent='Done';const at=$('dlg').scrollTop;
+ const flip=c=>{on.has(c)?on.delete(c):on.add(c);S.only={...S.only,[S.pal]:[...on]};run();picker()};
+ $('quick').replaceChildren(...Object.keys(NAMED).map(k=>{const p=named(k),b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',on.has(p.c));b.onclick=()=>flip(p.c);return b}));
+ const sorted=[...P.filter(p=>on.has(p.c)),...P.filter(p=>!on.has(p.c))];$('grid').replaceChildren(...sorted.map(p=>tile(p,()=>flip(p.c),!on.has(p.c))));
+ $('none').onclick=()=>{S.only={...S.only,[S.pal]:[]};run();picker()};if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=at}
+$('dlg').addEventListener('close',()=>{$('quick').hidden=true;$('on').hidden=false});
+$('picks').onclick=()=>{snap();picker()};
 $('mine').onclick=()=>{snap();own()};$('dc').onclick=()=>$('dlg').close();
 for(const k in NAMES)$('pal').add(new Option(NAMES[k],k));
-$('pal').onchange=e=>{snap();S.pal=e.target.value;if(S.pal!=='orig')S.brand=S.pal;S.keep=[];S.swap={};S.edits={};pick=null;run()};
+$('pal').onchange=e=>{snap();const old=S.look==='pick'?ramp([]):[];S.pal=e.target.value;if(S.pal==='orig')S.look='full';else if(old.length&&!(S.only[S.pal]||[]).length)S.only={...S.only,[S.pal]:[...new Set(old.map(o=>plainBeads().reduce((b,p)=>dist(o.l,p.l)<dist(o.l,b.l)?p:b).c))]};if(S.pal!=='orig')S.brand=S.pal;S.keep=[];S.swap={};S.edits={};pick=null;run()};
 const num=(id,f)=>$(id).onchange=e=>{const v=Math.round(+e.target.value);if(v>=+e.target.min&&v<=+e.target.max)f(v);else ui()};
 const regrid=()=>{S.swap={};S.edits={};S.size=S.tw=S.dx=S.dy=0;undo=[];pick=null;run({grid:1,fit:1})};
 const resize=f=>{snap();f();S.edits={};S.dx=S.dy=0;if(S.pal==='orig'){S.swap={};S.keep=[]}pick=null;run({fit:1})};
@@ -428,7 +476,7 @@ $('back').onclick=()=>{snap();Object.assign(S,structuredClone(FRESH));pick=null;
 $('more').onclick=()=>{full=!full;ui()};
 $('edit').onclick=()=>{$('ctx').value=S.custom.replace(/\|/g,', ');$('cerr').textContent='';$('cd').showModal()};$('cx').onclick=()=>$('cd').close();
 $('cs').onclick=()=>{const out=[],seen=new Set();let bad='';$('ctx').value.split('\n').forEach((l,i)=>{if(!l.trim()||bad)return;const m=l.match(/^\s*([^,|]+?)\s*[,|]\s*(?:(.*?)\s*[,|]\s*)?#?([0-9a-f]{6})\s*$/i);if(!m)bad=`Line ${i+1} needs a code, a name and a 6-digit hex colour, like: 03, Red, #d2202f`;else if(seen.has(m[1]))bad=`The code ${m[1]} is used twice.`;else{seen.add(m[1]);out.push([m[1],(m[2]||m[1]).replace(/\|/g,' '),'#'+m[3].toLowerCase()].join('|'))}});
- if(!bad&&!out.length)bad='Add at least one colour.';if(bad){$('cerr').textContent=bad;return}S.custom=out.join('\n');S.pal=S.brand='custom';S.keep=[];S.max=0;S.swap={};S.edits={};S.off.custom=[];undo=[];pick=null;pals();$('cd').close();run()};
+ if(!bad&&!out.length)bad='Add at least one colour.';if(bad){$('cerr').textContent=bad;return}S.custom=out.join('\n');S.pal=S.brand='custom';S.keep=[];S.max=0;S.swap={};S.edits={};S.off.custom=[];S.only={...S.only,custom:[]};if(S.look==='pick')S.look='full';undo=[];pick=null;pals();$('cd').close();run()};
 $('copy').onclick=async()=>{const t=Object.entries(G.count).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`${c}${G.by[c].n!==c?' '+G.by[c].n:''}: ${n}`).join('\n');try{await navigator.clipboard.writeText(`${NAMES[S.pal]} beads\n${t}`);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy bead list',1800)};
 function picture(){const r={x:0,y:0,w:G.w,h:G.h},z=Math.max(8,Math.min(40,Math.floor(Math.sqrt(11e6/(G.w*G.h))),Math.floor(4000/Math.max(G.w,G.h)))),K=Object.entries(G.count).sort((a,b)=>b[1]-a[1]),W=Math.max(R0+G.w*z+10,560),mh=R0+G.h*z+10,nc=Math.max(1,Math.floor(W/270)),H=mh+50+Math.ceil(K.length/nc)*36+16,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
  paint(x,{r,z,ox:R0,oy:R0,W,H:mh,codes:true,dim:null,col:{line:'#cfc6dc',peg:'#fff',hot:'#c9184a',soft:'#5c4a78',card:'#fff',ink:'#2a1747'}});
